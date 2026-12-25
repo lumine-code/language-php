@@ -193,9 +193,9 @@ list($first, $second) = $array;`;
   });
 
   it("keeps trait method adaptations local inside a large use list", async () => {
-    const lines = ["<?php", "class Example {", "  use Trait {"];
+    const lines = ["<?php", "class Example {", "  use ReusableTrait {"];
     for (let index = 0; index < 6000; index++) {
-      lines.push(`    Trait::method_${index} as alias_${index};`);
+      lines.push(`    ReusableTrait::method_${index} as alias_${index};`);
     }
     lines.push("  }", "}");
     await setUp(lines.join("\r\n"));
