@@ -35,5 +35,23 @@ describe("PHP upstream parser regressions", () => {
       const [cast] = root.descendantsOfType("cast_expression");
       expect(cast.childForFieldName("value").type).toBe("match_expression");
     });
+
+    it(`keeps delimiter text and keyword array keys in interpolated strings in ${scope}`, async () => {
+      editor.setGrammar(lumine.grammars.grammarForScopeName(scope));
+      editor.setText(
+        `${prefix}echo <<<BOUNDARY\n$name BOUNDARY\nBOUNDARY;\necho "$values[while] $values[class]";\n`,
+      );
+      expect(await editor.whenGrammarSettled()).toBeTrue();
+      const root = editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent);
+      expect(root.hasError).toBe(false);
+      const [heredoc] = root.descendantsOfType("heredoc");
+      const body = heredoc.childForFieldName("value");
+      expect(body.descendantsOfType("string_content")[0].text).toContain("BOUNDARY");
+      expect(heredoc.childForFieldName("end_tag").startPosition.row).toBe(2);
+      expect(root.descendantsOfType("subscript_expression").map((node) => node.text)).toEqual([
+        "$values[while]",
+        "$values[class]",
+      ]);
+    });
   }
 });

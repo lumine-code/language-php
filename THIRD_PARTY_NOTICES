@@ -81,6 +81,12 @@ Resolved commit: c1e13490bd656b8869cd47e6f74997ed46750a08
 Parser source: github:tree-sitter/tree-sitter-php/php_only#c1e13490bd656b8869cd47e6f74997ed46750a08
 Resolved commit: c1e13490bd656b8869cd47e6f74997ed46750a08
 
+Parser source: github:tree-sitter/tree-sitter-php/php#5c10d02ee7baab9c3dc3b269707bf8376b332b12
+Resolved commit: 5c10d02ee7baab9c3dc3b269707bf8376b332b12
+
+Parser source: github:tree-sitter/tree-sitter-php/php_only#5c10d02ee7baab9c3dc3b269707bf8376b332b12
+Resolved commit: 5c10d02ee7baab9c3dc3b269707bf8376b332b12
+
 Original file: LICENSE
 
 The MIT License (MIT)
