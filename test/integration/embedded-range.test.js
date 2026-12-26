@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("PHP embedded delimiter ranges", () => {
   let editor;
   beforeEach(async () => {
@@ -38,8 +40,8 @@ describe("PHP embedded delimiter ranges", () => {
       editor.setText(source);
       await editor.languageMode.ready;
       await editor.languageMode.atTransactionEnd();
-      for (const needle of inside) expect(embedded(needle)).toBe(true);
-      for (const needle of outside) expect(embedded(needle)).toBe(false);
+      for (const needle of inside) assert.equal(embedded(needle), true);
+      for (const needle of outside) assert.equal(embedded(needle), false);
     });
   }
 });

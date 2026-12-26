@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Point } = require("lumine");
 
-const highlightsPath = path.join(__dirname, "..", "grammars", "php-shared-highlights.scm");
+const highlightsPath = path.join(__dirname, "../..", "grammars", "php-shared-highlights.scm");
 
 describe("PHP Tree-sitter highlighting", () => {
   let editor;
@@ -38,12 +40,12 @@ describe("PHP Tree-sitter highlighting", () => {
   it("keeps unbounded containers leaf-rooted and bounded parameters structural", () => {
     const query = fs.readFileSync(highlightsPath, "utf8").replaceAll("\r\n", "\n");
 
-    expect(query).not.toMatch(/\((?:array_creation_expression|list_literal)\s*\n\s*"/);
-    expect(query).toContain("(#is? test.childOfType array_creation_expression)");
-    expect(query).toContain("(#is? test.childOfType list_literal)");
-    expect(query).toContain("(#is? test.childOfType formal_parameters)");
-    expect(query).toContain("(simple_parameter\n  name: (variable_name)");
-    expect(query.match(/adjust\.endBeforeFirstMatchOf "\\\\r\?\$"/g)?.length).toBe(2);
+    assert.doesNotMatch(query, /\((?:array_creation_expression|list_literal)\s*\n\s*"/);
+    assert.ok(query.includes("(#is? test.childOfType array_creation_expression)"));
+    assert.ok(query.includes("(#is? test.childOfType list_literal)"));
+    assert.ok(query.includes("(#is? test.childOfType formal_parameters)"));
+    assert.ok(query.includes("(simple_parameter\n  name: (variable_name)"));
+    assert.equal(query.match(/adjust\.endBeforeFirstMatchOf "\\\\r\?\$"/g)?.length, 2);
   });
 
   it("highlights parameter names, sigils, and delimiters", async () => {
@@ -56,21 +58,22 @@ describe("PHP Tree-sitter highlighting", () => {
     const sigil = source.indexOf("$");
     const closeParen = source.indexOf(")");
 
-    expect(scopesAt(openParen)).toContain(
-      "punctuation.definition.parameters.begin.bracket.round.php",
+    assert.ok(
+      scopesAt(openParen).includes("punctuation.definition.parameters.begin.bracket.round.php"),
     );
-    expect(scopesAt(sigil)).toContain("variable.parameter.php");
-    expect(scopesAt(sigil)).toContain("punctuation.definition.variable.php");
-    expect(scopesAt(sigil + 1)).toContain("variable.parameter.php");
-    expect(scopesAt(closeParen)).toContain(
-      "punctuation.definition.parameters.end.bracket.round.php",
+    assert.ok(scopesAt(sigil).includes("variable.parameter.php"));
+    assert.ok(scopesAt(sigil).includes("punctuation.definition.variable.php"));
+    assert.ok(scopesAt(sigil + 1).includes("variable.parameter.php"));
+    assert.ok(
+      scopesAt(closeParen).includes("punctuation.definition.parameters.end.bracket.round.php"),
     );
   });
 
   it("parses both bare and opening-tagged fenced PHP", async () => {
     for (const source of ["$value = 1;", "<?php\n$value = 1;"]) {
       await setUp(source);
-      expect(editor.getBuffer().getLanguageMode().rootLanguageLayer.tree.rootNode.hasError).toBe(
+      assert.equal(
+        editor.getBuffer().getLanguageMode().rootLanguageLayer.tree.rootNode.hasError,
         false,
       );
       editor.destroy();
@@ -87,20 +90,26 @@ list($first, $second) = $array;`;
     const lines = source.split("\n");
     const scopesAt = (row, column) =>
       editor.scopeDescriptorForBufferPosition([row, column]).getScopesArray();
-    expect(scopesAt(0, lines[0].indexOf("Alpha"))).toContain("constant.other.enum.php");
-    expect(scopesAt(1, lines[1].lastIndexOf("array"))).toContain(
-      "support.function.builtin.array.php",
+    assert.ok(scopesAt(0, lines[0].indexOf("Alpha")).includes("constant.other.enum.php"));
+    assert.ok(
+      scopesAt(1, lines[1].lastIndexOf("array")).includes("support.function.builtin.array.php"),
     );
-    expect(scopesAt(1, lines[1].indexOf("("))).toContain(
-      "punctuation.definition.parameters.begin.bracket.round.php",
+    assert.ok(
+      scopesAt(1, lines[1].indexOf("(")).includes(
+        "punctuation.definition.parameters.begin.bracket.round.php",
+      ),
     );
-    expect(scopesAt(1, lines[1].indexOf(")"))).toContain(
-      "punctuation.definition.parameters.end.bracket.round.php",
+    assert.ok(
+      scopesAt(1, lines[1].indexOf(")")).includes(
+        "punctuation.definition.parameters.end.bracket.round.php",
+      ),
     );
-    expect(scopesAt(2, 0)).toContain("support.function.builtin.list.php");
-    expect(scopesAt(2, 4)).toContain("punctuation.definition.parameters.begin.bracket.round.php");
-    expect(scopesAt(2, lines[2].indexOf(")"))).toContain(
-      "punctuation.definition.parameters.end.bracket.round.php",
+    assert.ok(scopesAt(2, 0).includes("support.function.builtin.list.php"));
+    assert.ok(scopesAt(2, 4).includes("punctuation.definition.parameters.begin.bracket.round.php"));
+    assert.ok(
+      scopesAt(2, lines[2].indexOf(")")).includes(
+        "punctuation.definition.parameters.end.bracket.round.php",
+      ),
     );
   });
 
@@ -120,26 +129,37 @@ list($first, $second) = $array;`;
         capture.name === "variable.parameter.php" ||
         capture.name.startsWith("punctuation.definition.parameters."),
     );
-    expect(parameterCaptures.every((capture) => capture.node.startPosition.row >= 2)).toBe(true);
-    expect(
+    assert.equal(
+      parameterCaptures.every((capture) => capture.node.startPosition.row >= 2),
+      true,
+    );
+    assert.equal(
       parameterCaptures.some(
         (capture) =>
           capture.name === "variable.parameter.php" && capture.node.startPosition.row === 2,
       ),
-    ).toBe(true);
-    expect(
+      true,
+    );
+    assert.equal(
       parameterCaptures.some(
         (capture) =>
           capture.name === "punctuation.definition.parameters.end.bracket.round.php" &&
           capture.node.startPosition.row === 3,
       ),
-    ).toBe(true);
+      true,
+    );
 
     const arrayCaptures = (await rawCaptures(6, 8)).filter((capture) =>
       capture.name.startsWith("punctuation.definition.parameters."),
     );
-    expect(arrayCaptures.every((capture) => capture.node.startPosition.row >= 6)).toBe(true);
-    expect(arrayCaptures.some((capture) => capture.node.startPosition.row === 7)).toBe(true);
+    assert.equal(
+      arrayCaptures.every((capture) => capture.node.startPosition.row >= 6),
+      true,
+    );
+    assert.equal(
+      arrayCaptures.some((capture) => capture.node.startPosition.row === 7),
+      true,
+    );
   });
 
   it("bounds raw work inside a 6000-row array parent", async () => {
@@ -149,47 +169,56 @@ list($first, $second) = $array;`;
     await setUp(lines.join("\r\n"));
 
     const tileCaptures = await rawCaptures(2998, 3004);
-    expect(tileCaptures.length).toBeLessThanOrEqual(64);
-    expect(
+    assert.ok(tileCaptures.length <= 64);
+    assert.equal(
       tileCaptures.every(
         (capture) =>
           capture.node.startPosition.row >= 2998 && capture.node.startPosition.row < 3004,
       ),
-    ).toBe(true);
+      true,
+    );
   });
 
   it("keeps escapes local inside a 6000-row encapsed string", async () => {
     const query = fs.readFileSync(highlightsPath, "utf8");
-    expect(query).not.toContain("(encapsed_string\n");
-    expect(query).not.toContain("(string\n");
-    expect(query).toContain("(#is? test.childOfType encapsed_string)");
+    assert.ok(!query.includes("(encapsed_string\n"));
+    assert.ok(!query.includes("(string\n"));
+    assert.ok(query.includes("(#is? test.childOfType encapsed_string)"));
 
     const lines = ['$value = "'];
     for (let index = 0; index < 6000; index++) lines.push("  \\n");
     lines.push('";');
     await setUp(lines.join("\r\n"));
-    expect(editor.getBuffer().getLanguageMode().rootLanguageLayer.tree.rootNode.hasError).toBe(
+    assert.equal(
+      editor.getBuffer().getLanguageMode().rootLanguageLayer.tree.rootNode.hasError,
       false,
     );
 
     const openingColumn = editor.lineTextForBufferRow(0).lastIndexOf('"');
-    expect(editor.scopeDescriptorForBufferPosition([0, openingColumn]).getScopesArray()).toContain(
-      "punctuation.definition.string.begin.php",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([0, openingColumn])
+        .getScopesArray()
+        .includes("punctuation.definition.string.begin.php"),
     );
-    expect(editor.scopeDescriptorForBufferPosition([6001, 0]).getScopesArray()).toContain(
-      "punctuation.definition.string.end.php",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([6001, 0])
+        .getScopesArray()
+        .includes("punctuation.definition.string.end.php"),
     );
 
     const escapes = (await rawCaptures(3000, 3006)).filter(
       (capture) => capture.name === "constant.character.escape.php",
     );
-    expect(escapes.length).toBe(6);
-    expect(
+    assert.equal(escapes.length, 6);
+    assert.equal(
       escapes.every(
         (capture) =>
           capture.node.startPosition.row >= 3000 && capture.node.startPosition.row < 3006,
       ),
-    ).toBe(true);
+      true,
+    );
   });
 
   it("keeps trait method adaptations local inside a large use list", async () => {
@@ -199,26 +228,31 @@ list($first, $second) = $array;`;
     }
     lines.push("  }", "}");
     await setUp(lines.join("\r\n"));
-    expect(editor.getBuffer().getLanguageMode().rootLanguageLayer.tree.rootNode.hasError).toBe(
+    assert.equal(
+      editor.getBuffer().getLanguageMode().rootLanguageLayer.tree.rootNode.hasError,
       false,
     );
 
     const methodColumn = editor.lineTextForBufferRow(3).indexOf("method_0");
-    expect(editor.scopeDescriptorForBufferPosition([3, methodColumn]).getScopesArray()).toContain(
-      "support.other.function.method.php",
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([3, methodColumn])
+        .getScopesArray()
+        .includes("support.other.function.method.php"),
     );
     const startRow = 3000;
     const endRow = startRow + 6;
     const captures = await rawCaptures(startRow, endRow);
-    expect(captures.length).toBeLessThanOrEqual(64);
-    expect(
+    assert.ok(captures.length <= 64);
+    assert.equal(
       captures
         .filter(({ name }) => name === "support.other.function.method.php")
         .every(({ node }) => node.startPosition.row >= startRow && node.startPosition.row < endRow),
-    ).toBe(true);
+      true,
+    );
 
     const query = fs.readFileSync(highlightsPath, "utf8");
-    expect(query).not.toMatch(/\(use_list\s+\(_/);
-    expect(query).toContain('(#is? test.typeAt "parent.parent.parent use_list")');
+    assert.doesNotMatch(query, /\(use_list\s+\(_/);
+    assert.ok(query.includes('(#is? test.typeAt "parent.parent.parent use_list")'));
   });
 });

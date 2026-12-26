@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 // Compiles every query this package declares against its committed wasm.
@@ -27,8 +29,7 @@ describe(`${PACKAGE_NAME} Tree-sitter queries`, () => {
   let grammars;
 
   beforeEach(async () => {
-    jasmine.useRealClock();
-    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, ".."));
+    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, "../.."));
 
     // Every bundled grammar is registered too; keep only this package's.
     grammars = pack.grammars
@@ -37,7 +38,7 @@ describe(`${PACKAGE_NAME} Tree-sitter queries`, () => {
   });
 
   it(`registers all ${EXPECTED_GRAMMARS} Tree-sitter grammar config(s)`, () => {
-    expect(grammars.length).toBe(EXPECTED_GRAMMARS);
+    assert.equal(grammars.length, EXPECTED_GRAMMARS);
   });
 
   it("loads every parser and compiles every query", async () => {
@@ -56,7 +57,7 @@ describe(`${PACKAGE_NAME} Tree-sitter queries`, () => {
         }
       }
     }
-    expect(failures).toEqual([]);
+    assert.deepEqual(failures, []);
   });
 
   it("routes bare and mixed PHP injection names to the matching dialects", () => {
@@ -64,18 +65,20 @@ describe(`${PACKAGE_NAME} Tree-sitter queries`, () => {
     // it through `php`, because a fence normally omits the opening PHP tag.
     for (const languageString of ["php", "php_only", "php-only"]) {
       const grammar = lumine.grammars.treeSitterGrammarForLanguageString(languageString);
-      expect(grammar?.scopeName).toBe("source.php.only");
+      assert.equal(grammar?.scopeName, "source.php.only");
     }
 
     for (const languageString of ["html+php", "php-html"]) {
       const grammar = lumine.grammars.treeSitterGrammarForLanguageString(languageString);
-      expect(grammar?.scopeName).toBe("text.html.php");
+      assert.equal(grammar?.scopeName, "text.html.php");
     }
 
-    expect(lumine.grammars.treeSitterGrammarForLanguageString("internal-php")?.scopeName).toBe(
+    assert.equal(
+      lumine.grammars.treeSitterGrammarForLanguageString("internal-php")?.scopeName,
       "source.php",
     );
-    expect(lumine.grammars.treeSitterGrammarForLanguageString("phpdoc")?.scopeName).toBe(
+    assert.equal(
+      lumine.grammars.treeSitterGrammarForLanguageString("phpdoc")?.scopeName,
       "comment.block.documentation.phpdoc.php",
     );
   });

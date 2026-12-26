@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("path");
 
 // The fixture beside this file is a plain sample of the language — the file to
@@ -12,12 +14,15 @@ describe("PHP sample fixtures", () => {
   });
 
   it("parses sample.php without error", async () => {
-    const editor = await lumine.workspace.open(path.join(__dirname, "fixtures", "sample.php"));
+    const editor = await lumine.workspace.open(
+      path.join(__dirname, "../../spec/fixtures", "sample.php"),
+    );
     const languageMode = editor.getBuffer().getLanguageMode();
     await languageMode.ready;
 
-    expect(editor.getGrammar().scopeName).toBe("text.html.php");
-    expect(editor.getBuffer().getLanguageMode().rootLanguageLayer.tree.rootNode.hasError).toBe(
+    assert.equal(editor.getGrammar().scopeName, "text.html.php");
+    assert.equal(
+      editor.getBuffer().getLanguageMode().rootLanguageLayer.tree.rootNode.hasError,
       false,
     );
   });

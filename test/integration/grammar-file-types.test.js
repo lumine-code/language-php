@@ -1,3 +1,5 @@
+const { describe, beforeEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 // `install` and `profile` are Drupal's — a `.install` holds update hooks, a
 // `.profile` an install profile — and language-shellscript claims both as well,
 // for Arch install scripts and for `~/.profile`.
@@ -29,7 +31,7 @@ describe("PHP grammar file types", () => {
 
   it("still claims the Drupal types", () => {
     for (const fileType of ["install", "module", "profile", "inc"]) {
-      expect(grammar.fileTypes).toContain(fileType);
+      assert.ok(grammar.fileTypes.includes(fileType));
     }
   });
 
@@ -49,10 +51,12 @@ describe("PHP grammar file types", () => {
       "#!/usr/bin/env.exe -S php.exe -n",
       "#!/usr/bin/php\r\necho 1;",
     ]) {
-      expect(lumine.grammars.grammarMatchesPrefix(grammar, source)).withContext(source).toBe(true);
-      expect(lumine.grammars.selectGrammar("extensionless-php", source).scopeName)
-        .withContext(source)
-        .toBe("text.html.php");
+      assert.equal(lumine.grammars.grammarMatchesPrefix(grammar, source), true, source);
+      assert.equal(
+        lumine.grammars.selectGrammar("extensionless-php", source).scopeName,
+        "text.html.php",
+        source,
+      );
     }
   });
 
@@ -66,25 +70,27 @@ describe("PHP grammar file types", () => {
       "#!/usr/bin/php.exe-helper",
       "#!/usr/bin/php8.4-wrapper",
     ]) {
-      expect(lumine.grammars.grammarMatchesPrefix(grammar, source)).withContext(source).toBe(false);
-      expect(lumine.grammars.selectGrammar("extensionless-php", source).scopeName)
-        .withContext(source)
-        .not.toBe("text.html.php");
+      assert.equal(lumine.grammars.grammarMatchesPrefix(grammar, source), false, source);
+      assert.notEqual(
+        lumine.grammars.selectGrammar("extensionless-php", source).scopeName,
+        "text.html.php",
+        source,
+      );
     }
   });
 
   it("requires the long PHP tag to end at a token boundary", () => {
     for (const source of ["<?php", "<?php echo 1;", "<?PHP echo 1;", "<?=1;", "<? echo 1;"])
-      expect(lumine.grammars.grammarMatchesPrefix(grammar, source)).withContext(source).toBe(true);
+      assert.equal(lumine.grammars.grammarMatchesPrefix(grammar, source), true, source);
     for (const source of ["<?phpish", "<?PHPword", "<?php-helper"])
-      expect(lumine.grammars.grammarMatchesPrefix(grammar, source)).withContext(source).toBe(false);
+      assert.equal(lumine.grammars.grammarMatchesPrefix(grammar, source), false, source);
   });
 
   it("scores a contested file higher with PHP contents than without", () => {
     for (const filePath of CONTESTED) {
       const withPhp = lumine.grammars.getGrammarScore(grammar, filePath, DRUPAL);
       const withShell = lumine.grammars.getGrammarScore(grammar, filePath, SHELL);
-      expect(withPhp).toBeGreaterThan(withShell);
+      assert.ok(withPhp > withShell);
     }
   });
 
@@ -98,7 +104,7 @@ describe("PHP grammar file types", () => {
     for (const filePath of CONTESTED) {
       const matching = lumine.grammars.getGrammarScore(grammar, filePath, "; <?php echo 1;");
       const missing = lumine.grammars.getGrammarScore(grammar, filePath, "umask 022");
-      expect(matching - missing).toBeCloseTo(0.1, 5);
+      assert.ok(Math.abs(matching - missing - 0.1) < 0.5 * 10 ** -5);
     }
   });
 
@@ -106,7 +112,8 @@ describe("PHP grammar file types", () => {
     // The penalty applies to every file this grammar scores, not just the
     // contested ones, so a pure-HTML `.php` template takes it too. Nothing else
     // claims `php`, so it must still come out ahead of the null grammar.
-    expect(lumine.grammars.selectGrammar("/tmp/x.php", "<h1>no php here</h1>\n").scopeName).toBe(
+    assert.equal(
+      lumine.grammars.selectGrammar("/tmp/x.php", "<h1>no php here</h1>\n").scopeName,
       "text.html.php",
     );
   });
